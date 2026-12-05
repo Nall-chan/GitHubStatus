@@ -50,17 +50,6 @@ class GitHubStatus extends IPSModuleStrict
     /**
      * Interne Funktion des SDK.
      */
-    public function Destroy(): void
-    {
-        if (!IPS_InstanceExists($this->InstanceID)) {
-            $this->UnregisterProfile('Status.GitHub');
-        }
-        parent::Destroy();
-    }
-
-    /**
-     * Interne Funktion des SDK.
-     */
     public function ApplyChanges(): void
     {
         parent::ApplyChanges();
@@ -289,7 +278,7 @@ class GitHubStatus extends IPSModuleStrict
                 'IntervalMaxValue'            => $Value,
                 'ConstantActive'              => true,
                 'ConstantValue'               => $this->Translate($Caption),
-                'ConversionFactor'            => 0,
+                'ConversionFactor'            => 1,
                 'PrefixActive'                => false,
                 'PrefixValue'                 => '',
                 'SuffixActive'                => false,

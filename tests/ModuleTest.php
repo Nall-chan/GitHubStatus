@@ -86,4 +86,85 @@ class ModuleTest extends TestCase
         $GetTimerInterval = new ReflectionMethod($Intf, 'GetTimerInterval');
         $this->assertSame(10 * 60 * 1000, $GetTimerInterval->invoke($Intf, 'UpdateGitHubStatus'));
     }
+
+    /**
+     * Jede Darstellung im Modul darf nur Parameter verwenden, die Symcon für diese Darstellung und diesen
+     * Variablentyp kennt (tests/presentations.json, aus IPS_GetPresentation). Unbekannte Parameter meldet
+     * Symcon beim Registrieren als Fehler.
+     */
+    public function testPresentations(): void
+    {
+        ob_start();
+        $Iid = IPS_CreateInstance(self::ModuleID);
+        ob_end_clean();
+        $Intf = IPS\InstanceManager::getInstanceInterface($Iid);
+
+        $Expected = [
+            'Status'        => [VARIABLETYPE_INTEGER, 'indicator'],
+            'TimeStamp'     => [VARIABLETYPE_INTEGER, 'updated'],
+            'LastMessage'   => [VARIABLETYPE_STRING, 'description'],
+            'IncidentCount' => [VARIABLETYPE_INTEGER, 'incidents'],
+            'Incident'      => [VARIABLETYPE_STRING, 'current incident'],
+            'LastQuery'     => [VARIABLETYPE_INTEGER, 'last query']
+        ];
+        $this->assertCount(count($Expected), IPS_GetChildrenIDs($Iid));
+        foreach ($Expected as $Ident => [$Type, $Name]) {
+            $Vid = IPS_GetObjectIDByIdent($Ident, $Iid);
+            $Variable = IPS_GetVariable($Vid);
+            $this->assertSame($Type, $Variable['VariableType'], $Ident);
+            $this->assertSame($Intf->Translate($Name), IPS_GetName($Vid), $Ident);
+            $this->assertPresentation($Type, $Variable['VariablePresentation'], $Ident);
+        }
+
+        // Die Variablen der Komponenten entstehen erst bei einem erfolgreichen Abruf, den die Stubs nicht liefern.
+        $ComponentPresentation = (new ReflectionMethod($Intf, 'ComponentPresentation'))->invoke($Intf);
+        $this->assertPresentation(VARIABLETYPE_INTEGER, $ComponentPresentation, 'Komponente');
+        $this->assertCount(6, json_decode($ComponentPresentation['INTERVALS'], true));
+    }
+
+    /**
+     * Prüft die Parameter einer Darstellung gegen die Parameterlisten aus IPS_GetPresentation.
+     *
+     * @param int    $Type         Variablentyp.
+     * @param array  $Presentation Parameter der Darstellung, leer für „keine Darstellung“.
+     * @param string $Ident        Bezeichnung für Fehlermeldungen.
+     */
+    private function assertPresentation(int $Type, array $Presentation, string $Ident): void
+    {
+        if (!isset($Presentation['PRESENTATION'])) {
+            $this->assertSame([], $Presentation, $Ident);
+            return;
+        }
+        $Definitions = json_decode(file_get_contents(__DIR__ . '/presentations.json'), true);
+        $this->assertArrayHasKey($Presentation['PRESENTATION'], $Definitions, $Ident);
+        $Definition = $Definitions[$Presentation['PRESENTATION']];
+        if (isset($Definition['variableType'])) {
+            $this->assertContains($Type, $Definition['variableType'], $Ident);
+        }
+        $Allowed = $Definition['parameters'];
+        $IntervalFields = [];
+        foreach ($Definition['groups'] as $Group) {
+            if (in_array($Type, $Group['variableType'], true)) {
+                $Allowed = array_merge($Allowed, $Group['parameters']);
+                $IntervalFields = $Group['INTERVALS'] ?? [];
+            }
+        }
+        foreach ($Presentation as $Parameter => $Value) {
+            if ($Parameter == 'PRESENTATION') {
+                continue;
+            }
+            $this->assertContains($Parameter, $Allowed, $Ident . ': ' . $Parameter);
+            if (isset($Definition['types'][$Parameter])) {
+                // Ein falscher Typ ergibt „Parameter … has wrong type“ und die Variable zeigt den Rohwert
+                $this->assertSame($Definition['types'][$Parameter], gettype($Value), $Ident . ': ' . $Parameter);
+            }
+            if ($Parameter == 'INTERVALS') {
+                foreach (json_decode($Value, true) as $Interval) {
+                    $this->assertSame([], array_diff(array_keys($Interval), $IntervalFields), $Ident . ': unbekannte Felder in INTERVALS');
+                    // Der Wert wird durch den Faktor geteilt, 0 ist deshalb kein gültiger Faktor
+                    $this->assertNotEquals(0, $Interval['ConversionFactor'], $Ident . ': ConversionFactor');
+                }
+            }
+        }
+    }
 }
