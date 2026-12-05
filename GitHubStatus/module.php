@@ -20,7 +20,7 @@ use GitHubStatus\Variable;
  *
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2025 Michael Tröger
- * @license       https://creativecommons.org/licenses/by-nc-sa/4.0/ CC BY-NC-SA 4.0
+ * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  *
  * @version       3.20
  */
