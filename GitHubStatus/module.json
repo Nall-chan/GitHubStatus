@@ -3,9 +3,7 @@
     "name": "GitHubStatus",
     "type": 3,
     "vendor": "GitHub",
-    "aliases": [
-        "GitHub-Status"
-    ],
+    "aliases": [],
     "parentRequirements": [],
     "childRequirements": [],
     "implemented": [],

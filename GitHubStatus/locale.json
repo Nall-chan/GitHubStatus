@@ -1,20 +1,32 @@
 {
     "translations": {
         "de": {
+            "GitHubStatus": "GitHub-Status",
             "Statuspage unreachable": "Statusseite nicht erreichbar",
             "none": "Keine",
             "minor": "Gering",
             "major": "Stark",
             "critical": "Kritisch",
+            "maintenance": "Wartung",
             "indicator": "Beeinträchtigungen",
             "updated": "Aktualisierung",
             "description": "Beschreibung",
+            "last query": "Letzter Abruf",
+            "incidents": "Störungen",
+            "current incident": "Aktuelle Störung",
+            "investigating": "Wird untersucht",
+            "identified": "Ursache gefunden",
+            "monitoring": "Wird beobachtet",
+            "resolved": "Behoben",
+            "postmortem": "Nachbetrachtung",
             "operational": "Betriebsbereit",
             "degraded performance": "Leistung verschlechtert",
             "partial outage": "Teilausfall",
             "major outage": "Totalausfall",
             "Cannot load GitHub status.": "Konnte GitHub Status nicht laden.",
-            "This module is free for non-commercial use,\r\nDonations in support of the author are accepted here:": "Dieses Modul ist für die nicht kommerzielle Nutzung kostenlos,\r\nSchenkungen als Unterstützung für den Autor werden hier akzeptiert:"
+            "Query interval": "Abrufintervall",
+            "minutes": "Minuten",
+            "Donations in support of the author are accepted here:": "Schenkungen als Unterstützung für den Autor werden hier akzeptiert:"
         }
     }
 }

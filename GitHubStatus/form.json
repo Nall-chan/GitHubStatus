@@ -1,4 +1,13 @@
 {
+    "elements": [
+        {
+            "type": "NumberSpinner",
+            "name": "Interval",
+            "caption": "Query interval",
+            "suffix": "minutes",
+            "minimum": 1
+        }
+    ],
     "actions": [
         {
             "type": "Button",
@@ -7,7 +16,7 @@
         },
         {
             "type": "Label",
-            "caption": "This module is free for non-commercial use,\r\nDonations in support of the author are accepted here:"
+            "caption": "Donations in support of the author are accepted here:"
         },
         {
             "type": "RowLayout",
